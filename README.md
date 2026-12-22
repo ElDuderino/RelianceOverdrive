@@ -29,6 +29,12 @@ Any static file server works. It's best on a PC with sound on. Gamepads are supp
 | Pause | P or Esc | |
 | Mute / CRT filter / Fullscreen | M / V / F | |
 
+### Phones and tablets
+
+Touch-first devices get on-screen controls automatically: BRAKE and FIRE under the left thumb, JUMP and BOOST under
+the right. Gas is automatic. Landscape gives the biggest picture; portrait puts the controls below it. Swipe to browse
+the menu pages. All of it lives in `src/ui/touch.js`, which desktops never load.
+
 There are deliberately no Shift bindings, because tapping Shift on Windows triggers Sticky Keys.
 
 ## How it plays
@@ -96,6 +102,7 @@ There are deliberately no Shift bindings, because tapping Shift on Windows trigg
 | `?range` | Jump straight to the bonus stage |
 | `?autopilot` | Let the demo AI drive |
 | `?notut` | Skip the How-to-Drive demo |
+| `?touch` | Force the touch controls on (`?touch=0` forces them off) |
 | `?turbo` | Catch-up stepping for slow headless browsers |
 
 `window.OD` exposes `state`, `game`, `range`, `tutorial` and `toBoss()` for debugging.

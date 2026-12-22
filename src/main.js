@@ -1,5 +1,6 @@
 // OVERDRIVE: boot, attract mode, vehicle select, play loop, bonus stage and high scores.
 import { W, H, STEP, makeCanvas } from './core/util.js';
+import { TOUCH, say } from './core/platform.js';
 import { Input } from './core/input.js';
 import { Presenter } from './core/crt.js';
 import './core/brand.js'; // starts loading the logo files
@@ -19,7 +20,7 @@ import * as S from './ui/screens.js';
 
 const screen = makeCanvas(W, H);
 const sctx = screen.getContext('2d');
-const presenter = new Presenter(document.getElementById('screen'));
+const presenter = new Presenter(document.getElementById('screen'), TOUCH);
 const input = new Input();
 const synth = new Synth();
 const music = new Music(synth);
@@ -157,6 +158,25 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('pointerdown', gesture);
+
+// phones and tablets only; desktops never load this module
+let touch = null;
+if (TOUCH) {
+  import('./ui/touch.js').then((m) => {
+    touch = m.initTouch({
+      input, synth, unlockAudio: gesture,
+      view: () => ({
+        state, paused, crt: presenter.crt, muted: synth.muted, sel: sel.index,
+        phase: state === 'range' ? range?.phase : state === 'play' ? game?.phase : '',
+        lit: (a) => !!tutorial?.lit(a),
+      }),
+      pick: (i) => { sel.index = i; sfx.select(); },
+      hidden: () => {
+        if (!paused && (state === 'range' || (state === 'play' && game.phase !== 'continue'))) { paused = true; music.setMuffle(true); }
+      },
+    });
+  });
+}
 
 // ---------------------------------------------------------------- update
 function update(dt) {
@@ -301,7 +321,7 @@ function render(T) {
       if (name === 'brand') S.drawBrandSplash(sctx, pageT, PAGES[page][1]);
       else if (name === 'title') S.drawTitle(sctx, pageT, info);
       else if (name === 'demo' && demo) { renderGame(demo, T, info); S.drawDemoOverlay(sctx, T, info); }
-      else if (name === 'howto' && tutorial) { renderGame(tutorial.g, T, info); tutorial.draw(sctx, T); if (Math.floor(T * 2) % 2) drawText(sctx, 'DEMO - PRESS ENTER TO PLAY', W / 2, 60, { color: '#ffffff', align: 'center', shadow: '#120a1c' }); }
+      else if (name === 'howto' && tutorial) { renderGame(tutorial.g, T, info); tutorial.draw(sctx, T); if (Math.floor(T * 2) % 2) drawText(sctx, say('DEMO - PRESS ENTER TO PLAY', 'DEMO - TAP TO PLAY'), W / 2, 60, { color: '#ffffff', align: 'center', shadow: '#120a1c' }); }
       else if (name === 'guide') S.drawGuide(sctx, pageT, info);
       else if (name === 'foes') S.drawFoes(sctx, pageT, info);
       else if (name === 'garage') S.drawSelect(sctx, T, { index: garageIdx, timer: 0 }, info, true);
@@ -331,6 +351,7 @@ function render(T) {
     }
     case 'initials': S.drawInitials(sctx, T, entry); break;
   }
+  touch?.frame();
   presenter.present(screen, T);
 }
 

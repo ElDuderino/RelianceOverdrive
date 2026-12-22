@@ -3,6 +3,7 @@
 // you higher, crash-rated bollards stop you dead. Distance earns boosts for the next zone.
 import { W, H, GROUND, clamp, rand, approach, RNG, glowSprite } from '../core/util.js';
 import { SPR } from '../gfx/sprites.js';
+import { say } from '../core/platform.js';
 import { getBackground, drawScenery, drawForeground, HORIZON, ROAD_BOTTOM } from '../gfx/backgrounds.js';
 import { drawText, chromeText } from '../core/font.js';
 import { Particles } from './particles.js';
@@ -314,9 +315,9 @@ export class Range {
       ctx.drawImage(img, Math.round(W / 2 - img.width / 2), 31);
       drawText(ctx, 'CRASH TEST RANGE', W / 2, 52, { color: '#36e6ff', align: 'center' });
       drawText(ctx, 'LAUNCH OFF THE TEST RAMP AND BOUNCE AS FAR AS YOU CAN', W / 2, 64, { color: '#c8c0e0', align: 'center' });
-      drawKeyRow(ctx, 'SPACE', '1. LOCK THE POWER METER', 48, 78);
-      drawKeyRow(ctx, 'SPACE', '2. LOCK THE ANGLE (AIM FOR GREEN)', 48, 93);
-      drawKeyRow(ctx, 'X', '3. AIR BOOST IN MID-FLIGHT (2 PER RUN)', 48, 108);
+      drawKeyRow(ctx, say('SPACE', 'TAP'), '1. LOCK THE POWER METER', 48, 78);
+      drawKeyRow(ctx, say('SPACE', 'TAP'), '2. LOCK THE ANGLE (AIM FOR GREEN)', 48, 93);
+      drawKeyRow(ctx, say('X', 'BOOST'), '3. AIR BOOST IN MID-FLIGHT (2 PER RUN)', 48, 108);
       const leg = [[SPR.deco, 'BOUNCE', '#ffffff'], [null, 'BOOST UP', '#36e6ff'], [SPR.hornet, 'BIG KICK', '#ffd23a'], [SPR.crash[2], 'STOPS YOU', '#FF9D6C']];
       leg.forEach(([spr, label, col], i) => {
         const cx = 70 + i * 87, base = 160;
@@ -326,7 +327,7 @@ export class Range {
         drawText(ctx, label, cx, base + 6, { color: col, align: 'center' });
       });
       drawText(ctx, 'DISTANCE EARNS BOOSTS FOR THE NEXT ZONE', W / 2, 180, { color: '#7dff7a', align: 'center' });
-      if (Math.floor(T * 2) % 2) drawText(ctx, 'PRESS SPACE TO BEGIN', W / 2, 191, { color: '#ffffff', align: 'center' });
+      if (Math.floor(T * 2) % 2) drawText(ctx, say('PRESS SPACE TO BEGIN', 'TAP TO BEGIN'), W / 2, 191, { color: '#ffffff', align: 'center' });
     }
     if (this.phase === 'power' || this.phase === 'angle' || this.phase === 'roll') {
       // power meter
@@ -349,7 +350,7 @@ export class Range {
       ctx.strokeStyle = this.phase === 'angle' ? '#ffffff' : '#ffd23a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(a) * (r + 6), ay - Math.sin(a) * (r + 6)); ctx.stroke();
       drawText(ctx, 'ANGLE', ax + 20, ay + 6, { color: this.phase === 'angle' ? '#ffffff' : '#7a7090', align: 'center' });
-      if (Math.floor(T * 3) % 2 && this.phase !== 'roll') drawText(ctx, 'PRESS SPACE!', W / 2, 40, { size: 2, color: '#ffffff', align: 'center', shadow: '#120a1c' });
+      if (Math.floor(T * 3) % 2 && this.phase !== 'roll') drawText(ctx, say('PRESS SPACE!', 'TAP!'), W / 2, 40, { size: 2, color: '#ffffff', align: 'center', shadow: '#120a1c' });
     }
     if (this.phase === 'result' || this.phase === 'done') {
       ctx.fillStyle = 'rgba(10,4,22,0.82)'; ctx.fillRect(70, 44, W - 140, 112);
@@ -362,7 +363,7 @@ export class Range {
       drawText(ctx, 'BOOSTS EARNED', 90, 114, { color: '#ffffff' });
       drawText(ctx, '+' + this.reward.boosts, W - 90, 114, { color: '#36e6ff', align: 'right' });
       if (this.dist > this.best) drawText(ctx, 'NEW RANGE RECORD!', W / 2, 128, { color: '#7dff7a', align: 'center' });
-      if (this.t > 1.2 && Math.floor(T * 2) % 2) drawText(ctx, 'PRESS SPACE', W / 2, 142, { color: '#ffffff', align: 'center' });
+      if (this.t > 1.2 && Math.floor(T * 2) % 2) drawText(ctx, say('PRESS SPACE', 'TAP TO CONTINUE'), W / 2, 142, { color: '#ffffff', align: 'center' });
     }
   }
 }

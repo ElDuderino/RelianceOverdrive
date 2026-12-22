@@ -1,5 +1,6 @@
 // Full-screen pages: power-on, boot, brand splash, title, vehicle select, guide, scores, initials.
 import { W, H, GROUND, clamp, glowSprite } from '../core/util.js';
+import { say } from '../core/platform.js';
 import { drawText, chromeText } from '../core/font.js';
 import { BRAND, drawBrand } from '../core/brand.js';
 import { SPR, scaledSprite } from '../gfx/sprites.js';
@@ -52,7 +53,7 @@ export function drawCruise(ctx, t, opts = {}) {
 export function drawPower(ctx, t) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const a = 0.5 + 0.5 * Math.sin(t * 3);
-  drawText(ctx, 'CLICK OR PRESS ANY KEY', W / 2, H / 2 - 10, { color: '#36e6ff', align: 'center', alpha: a });
+  drawText(ctx, say('CLICK OR PRESS ANY KEY', 'TAP THE SCREEN'), W / 2, H / 2 - 10, { color: '#36e6ff', align: 'center', alpha: a });
   drawText(ctx, 'TO POWER ON THE CABINET', W / 2, H / 2 + 4, { color: '#8a7ab0', align: 'center' });
   drawText(ctx, 'BEST WITH SOUND ON', W / 2, H - 20, { color: '#4a3a6a', align: 'center' });
 }
@@ -98,7 +99,7 @@ export function drawTitle(ctx, t, info) {
   const sub = chromeText('CRASH TEST RUN', 2, 'steel');
   if (t > 0.6) center(ctx, sub, 84);
   drawText(ctx, 'A RELIANCE FOUNDRY ARCADE GAME', W / 2, 108, { color: BRAND.mustardLight, align: 'center', shadow: '#120a1c' });
-  if (blink(t)) drawText(ctx, info.credits > 0 ? 'PRESS ENTER TO START' : 'PRESS ENTER', W / 2, 126, { size: 1, color: '#ffffff', align: 'center', shadow: '#120a1c' });
+  if (blink(t)) drawText(ctx, say(info.credits > 0 ? 'PRESS ENTER TO START' : 'PRESS ENTER', 'TAP TO START'), W / 2, 126, { size: 1, color: '#ffffff', align: 'center', shadow: '#120a1c' });
   footer(ctx, info);
 }
 
@@ -161,7 +162,7 @@ export function drawSelect(ctx, t, sel, info, attract = false) {
     drawText(ctx, vv.name.split(' ')[0], cx, cy + 13, { color: on ? '#ffffff' : '#7a7090', align: 'center' });
   });
   if (!attract) {
-    drawText(ctx, 'LEFT/RIGHT TO CHOOSE   ENTER OR SPACE TO DRIVE', W / 2, H - 10, { color: '#8a7ab0', align: 'center' });
+    drawText(ctx, say('LEFT/RIGHT TO CHOOSE   ENTER OR SPACE TO DRIVE', 'TAP A CAR TO CHOOSE   TAP IT AGAIN TO DRIVE'), W / 2, H - 10, { color: '#8a7ab0', align: 'center' });
     const n = Math.max(0, Math.ceil(sel.timer));
     drawText(ctx, String(n).padStart(2, '0'), W - 8, 8, { size: 2, color: n <= 3 ? '#ff3048' : '#ffffff', align: 'right' });
   } else footer(ctx, info);
@@ -189,7 +190,7 @@ export function drawGuide(ctx, t, info) {
   });
   drawText(ctx, 'K4  K8  K12: MORE STRIPES, MORE STOPPING POWER', W / 2, 172, { color: BRAND.vermilionLight, align: 'center' });
   drawText(ctx, 'GET PAST THE JUMP LINE ON THE SPEEDO TO CLEAR A BOLLARD', W / 2, 186, { color: '#7dff7a', align: 'center' });
-  drawText(ctx, 'ARROWS: GAS/BRAKE  SPACE: JUMP  X: BOOST  Z: FIRE', W / 2, 200, { color: '#c8c0e0', align: 'center' });
+  drawText(ctx, say('ARROWS: GAS/BRAKE  SPACE: JUMP  X: BOOST  Z: FIRE', 'LEFT THUMB: BRAKE, FIRE   RIGHT THUMB: JUMP, BOOST'), W / 2, 200, { color: '#c8c0e0', align: 'center' });
   footer(ctx, info);
 }
 
@@ -199,7 +200,7 @@ export function drawFoes(ctx, t, info) {
   dim(ctx, 0.72);
   center(ctx, chromeText('THE DREADLIGHT SYNDICATE', 2, 'fire'), 6);
   const rows = [
-    [SPR.hornet, 'HORNET', 'DROPS BOMBS ON YOUR HEAD. SHOOT IT (Z)'],
+    [SPR.hornet, 'HORNET', say('DROPS BOMBS ON YOUR HEAD. SHOOT IT (Z)', 'DROPS BOMBS ON YOUR HEAD. SHOOT IT')],
     [SPR.mule, 'MULE', 'DROPS BOLLARDS IN YOUR PATH'],
     [SPR.raider, 'RAIDER', 'RAMS FROM BEHIND. CANT JUMP...'],
   ];
@@ -256,15 +257,15 @@ export function drawInitials(ctx, t, entry) {
     ctx.fillRect(x, 125, 24, 2);
     if (!active || blink(t, 4) || entry.pos > 2) drawText(ctx, entry.chars[i], x + 12, 100, { size: 3, color: '#ffffff', align: 'center', shadow: '#5a1a8a' });
   }
-  drawText(ctx, 'UP/DOWN CHANGE  ENTER NEXT  OR JUST TYPE', W / 2, 150, { color: '#8a7ab0', align: 'center' });
+  drawText(ctx, say('UP/DOWN CHANGE  ENTER NEXT  OR JUST TYPE', ''), W / 2, 150, { color: '#8a7ab0', align: 'center' });
 }
 
 export function drawPaused(ctx, t) {
   dim(ctx, 0.55);
   center(ctx, chromeText('PAUSED', 3, 'gold'), 80);
-  drawText(ctx, 'P TO RESUME   M MUTE   V CRT FILTER   F FULLSCREEN', W / 2, 120, { color: '#c8c0e0', align: 'center' });
+  drawText(ctx, say('P TO RESUME   M MUTE   V CRT FILTER   F FULLSCREEN', 'TAP TO RESUME'), W / 2, 120, { color: '#c8c0e0', align: 'center' });
 }
 
 export function drawDemoOverlay(ctx, t, info) {
-  if (blink(t)) drawText(ctx, 'DEMO - PRESS ENTER TO PLAY', W / 2, 30, { color: '#ffffff', align: 'center', shadow: '#120a1c' });
+  if (blink(t)) drawText(ctx, say('DEMO - PRESS ENTER TO PLAY', 'DEMO - TAP TO PLAY'), W / 2, 30, { color: '#ffffff', align: 'center', shadow: '#120a1c' });
 }

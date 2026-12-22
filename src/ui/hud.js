@@ -1,5 +1,6 @@
 // In-game HUD: score, progress, armor, boosts, lives, speedometer, banners and tallies.
 import { W, H, clamp } from '../core/util.js';
+import { say } from '../core/platform.js';
 import { drawText, chromeText, textWidth } from '../core/font.js';
 import { SPR } from '../gfx/sprites.js';
 import { LETTERS, SECTIONS } from '../game/zones.js';
@@ -127,7 +128,7 @@ export function drawIntro(ctx, g, T) {
   drawText(ctx, g.Z.tagline, W / 2, y + 46, { color: '#9ab0ff', align: 'center' });
   if (g.lap > 1) drawText(ctx, `LAP ${g.lap} - HARDER, FASTER`, W / 2, y - 16, { color: '#ff3fb4', align: 'center', shadow: '#120a1c' });
   if (g.zone === 0 && g.lap === 1 && !g.demo) {
-    drawText(ctx, 'HOLD RIGHT = GAS   SPACE = JUMP   X = BOOST   Z = FIRE', W / 2, y + 74, { color: '#F8DF8D', align: 'center', shadow: '#120a1c' });
+    drawText(ctx, say('HOLD RIGHT = GAS   SPACE = JUMP   X = BOOST   Z = FIRE', 'GAS IS AUTOMATIC - HOLD BRAKE TO SLOW DOWN'), W / 2, y + 74, { color: '#F8DF8D', align: 'center', shadow: '#120a1c' });
   }
 }
 
@@ -154,7 +155,7 @@ export function drawContinue(ctx, g, info, T) {
   const n = Math.max(0, Math.ceil(g.contT));
   const num = chromeText(String(n), 5, 'gold');
   ctx.drawImage(num, Math.round(W / 2 - num.width / 2), 98);
-  if (Math.floor(T * 2) % 2) drawText(ctx, 'PRESS ENTER', W / 2, 150, { color: '#ffffff', align: 'center' });
+  if (Math.floor(T * 2) % 2) drawText(ctx, say('PRESS ENTER', 'TAP TO CONTINUE'), W / 2, 150, { color: '#ffffff', align: 'center' });
 }
 
 export { textWidth };

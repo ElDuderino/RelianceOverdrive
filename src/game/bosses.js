@@ -1,12 +1,13 @@
 // The three Syndicate war machines. Each boss: update(g, dt), draw(ctx, g, T), shot(g, s) -> bool.
+import { say } from '../core/platform.js';
 import { GROUND, W, rand, clamp, approach, lerp } from '../core/util.js';
 import { SPR } from '../gfx/sprites.js';
 import { flashOf, kit } from '../gfx/art.js';
 
 export const BOSS_INFO = {
-  skyhook: { name: 'SKYHOOK', sub: 'HEAVY-LIFT GUNSHIP', hint: 'SHOOT IT DOWN (Z) - DODGE THE DROPS' },
+  skyhook: { name: 'SKYHOOK', sub: 'HEAVY-LIFT GUNSHIP', hint: say('SHOOT IT DOWN (Z) - DODGE THE DROPS', 'SHOOT IT DOWN - DODGE THE DROPS') },
   juggernaut: { name: 'JUGGERNAUT', sub: 'ARMORED RAM TRUCK', hint: 'IT CANT JUMP - LURE IT INTO CRASH-RATED BOLLARDS' },
-  ripper: { name: 'THE RIPPER', sub: 'BOLLARD-EATING EXCAVATOR', hint: 'SHOOT THE BUCKET (Z) - JUMP WHAT IT THROWS' },
+  ripper: { name: 'THE RIPPER', sub: 'BOLLARD-EATING EXCAVATOR', hint: say('SHOOT THE BUCKET (Z) - JUMP WHAT IT THROWS', 'SHOOT THE BUCKET - JUMP WHAT IT THROWS') },
 };
 
 function rotor(ctx, x, y, half, T, col = '#c8c8d8') {

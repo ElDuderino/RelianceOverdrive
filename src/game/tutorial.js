@@ -2,6 +2,7 @@
 // tutorial mode while captions show which key does what (the key caps light up as it "presses"
 // them). Shown before a new game and as a silent attract-mode page.
 import { W } from '../core/util.js';
+import { say } from '../core/platform.js';
 import { VirtualInput } from '../core/input.js';
 import { drawText } from '../core/font.js';
 import { Game } from './game.js';
@@ -9,7 +10,7 @@ import { makeBollard } from './level.js';
 import { makeHeli } from './enemies.js';
 import { drawKey } from '../ui/keys.js';
 
-const K = { gas: { k: '>', a: 'right' }, brake: { k: '<', a: 'left' }, jump: { k: 'SPACE', a: 'jump' }, boost: { k: 'X', a: 'boost' }, fire: { k: 'Z', a: 'fire' } };
+const K = { gas: { k: say('>', 'GAS'), a: 'right' }, brake: { k: say('<', 'BRAKE'), a: 'left' }, jump: { k: say('SPACE', 'JUMP'), a: 'jump' }, boost: { k: say('X', 'BOOST'), a: 'boost' }, fire: { k: say('Z', 'FIRE'), a: 'fire' } };
 
 /** Front edge of the first standing thing in `objs` ahead of the car, minus the car's nose. */
 function gapTo(p, objs) {
@@ -21,7 +22,7 @@ const lead = (p) => p.speed * 0.1 + 5;
 
 const STEPS = [
   {
-    keys: [K.gas], cap: 'HOLD RIGHT TO DRIVE', sub: 'GET PAST THE JUMP LINE ON YOUR SPEEDOMETER',
+    keys: [K.gas], cap: say('HOLD RIGHT TO DRIVE', 'GAS IS AUTOMATIC'), sub: 'GET PAST THE JUMP LINE ON YOUR SPEEDOMETER',
     ctl(s, vi) { vi.set('right', true); },
     done: (s) => s.t > 2.4,
   },
@@ -38,7 +39,7 @@ const STEPS = [
     done: (s, p) => p.x > s.last() + 90,
   },
   {
-    keys: [K.brake], cap: 'HOLD LEFT TO BRAKE', sub: 'BELOW THE JUMP LINE YOU CAN ONLY HOP',
+    keys: [K.brake], cap: say('HOLD LEFT TO BRAKE', 'HOLD TO SLOW DOWN'), sub: 'BELOW THE JUMP LINE YOU CAN ONLY HOP',
     ctl(s, vi, p) { vi.set('left', p.speed > s.g.v.jumpSpeed * 0.5); if (s.t > 1.3 && s.t < 1.4) vi.tap('jump'); },
     done: (s, p) => s.t > 2.2 && p.grounded,
   },
@@ -49,7 +50,7 @@ const STEPS = [
     done: (s) => s.t > 2.4,
   },
   {
-    keys: [K.jump, K.boost], cap: 'JUMP, THEN BOOST IN MID-AIR: LAUNCH', sub: 'FLY OVER LONG ROWS OF BOLLARDS',
+    keys: [K.jump, K.boost], cap: say('JUMP, THEN BOOST IN MID-AIR: LAUNCH', 'BOOST IN MID-AIR: LAUNCH'), sub: 'FLY OVER LONG ROWS OF BOLLARDS',
     setup(s) { for (let i = 0; i < 4; i++) s.add('crash', 330 + i * 34, { rating: 3 }); },
     ctl(s, vi, p) {
       vi.set('right', true);
@@ -153,13 +154,16 @@ export class Tutorial {
     // key caps, lit while the driver is holding / just pressed them
     let x = 86;
     for (const key of s.keys) {
-      const lit = this.vi.down(key.a) || this.flashKey(key.a);
+      const lit = this.lit(key.a);
       x += drawKey(ctx, key.k, x, y + 4, lit) + 4;
     }
     drawText(ctx, s.cap, x + 2, y + 6, { color: '#ffffff', shadow: '#120a1c' });
     drawText(ctx, s.sub, 86, y + 18, { color: '#c8c0e0' });
-    if (!this.attract && Math.floor(T * 2) % 2) drawText(ctx, 'ENTER: SKIP', W - 4, y + 4, { color: '#8a7ab0', align: 'right' });
+    if (!this.attract && Math.floor(T * 2) % 2) drawText(ctx, say('ENTER: SKIP', 'TAP: SKIP'), W - 4, y + 4, { color: '#8a7ab0', align: 'right' });
   }
+
+  /** Is the scripted driver using this control right now? */
+  lit(a) { return this.vi.down(a) || this.flashKey(a); }
 
   /** Momentary actions (jump/boost) stay lit briefly after the tap. */
   flashKey(a) {

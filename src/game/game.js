@@ -8,6 +8,7 @@ import { makeHeli, updateHeli, makeRaider, updateRaider, makeBomb, makeDrop, mak
 import { makeBoss, BOSS_HP, BOSS_INFO } from './bosses.js';
 import { autopilot } from './ai.js';
 import { VirtualInput } from '../core/input.js';
+import { say } from '../core/platform.js';
 
 const SHOT_VY = -360;
 const SHOT_VX = 230; // roof cannon fires up and forward
@@ -25,8 +26,8 @@ export const TAGS = {
   retract: ['RETRACTABLE', 'CROSS WHEN IT DROPS', '#FF9D6C'],
   crater: ['POTHOLE', 'JUMP IT', '#ffffff'],
   ramp: ['RAMP', 'HIT IT FAST', '#F8DF8D'],
-  boost: ['BOOST', 'X = NITRO OR LAUNCH', '#36e6ff'],
-  row3: ['TRIPLE ROW', 'JUMP THEN X TO LAUNCH', '#ff3fb4'],
+  boost: ['BOOST', say('X = NITRO OR LAUNCH', 'NITRO OR LAUNCH'), '#36e6ff'],
+  row3: ['TRIPLE ROW', say('JUMP THEN X TO LAUNCH', 'JUMP THEN BOOST TO LAUNCH'), '#ff3fb4'],
 };
 
 export class Game {
@@ -214,7 +215,7 @@ export class Game {
         p.vy = 210;
         p.slowT = 1.2;
         this.sfx.hop();
-        if (!this.hints.has('slow') && !this.demo) { this.hints.add('slow'); this.banner = { title: 'TOO SLOW!', sub: 'HOLD GAS PAST THE JUMP LINE', t: 2.2, color: '#ffd23a' }; }
+        if (!this.hints.has('slow') && !this.demo) { this.hints.add('slow'); this.banner = { title: 'TOO SLOW!', sub: say('HOLD GAS PAST THE JUMP LINE', 'GET PAST THE JUMP LINE FIRST'), t: 2.2, color: '#ffd23a' }; }
       }
       p.grounded = false; p.launched = false; p.dbl = false; p.cleared = 0; p.onRamp = null; p.airT = 0;
       this.particles.dust(p.x - p.hw, 5, -p.speed * 0.2);
